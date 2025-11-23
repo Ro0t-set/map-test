@@ -1,0 +1,59 @@
+services:
+  tileserver:
+    image: maptiler/tileserver-gl
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  backend:
+    image: node:18-alpine
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm start"
+    environment:
+      - NODE_ENV=production
+      - USE_LOCAL_NOMINATIM=true
+      - NOMINATIM_LOCAL_URL=http://nominatim:8080
+    restart: unless-stopped
+    depends_on:
+      - tileserver
+      - nominatim
+
+  nominatim:
+    image: mediagis/nominatim:4.4
+    ports:
+      - "8081:8080"
+    environment:
+      # OPZIONE A: Tutta Italia ma ottimizzata (15-20GB invece di 80GB)
+      PBF_URL: https://download.geofabrik.de/europe/italy-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/europe/italy-updates/
+      IMPORT_WIKIPEDIA: "false"
+      IMPORT_US_POSTCODES: "false"
+      IMPORT_GB_POSTCODES: "false"
+      # Disabilita flatnode per risparmiare ~40GB
+      NOMINATIM_FLATNODE_FILE: ""
+      THREADS: 4
+      NOMINATIM_PASSWORD: nominatim
+      # PostgreSQL ottimizzato per meno spazio
+      POSTGRES_SHARED_BUFFERS: 512MB
+      POSTGRES_MAINTENANCE_WORK_MEM: 256MB
+      POSTGRES_AUTOVACUUM_WORK_MEM: 512MB
+      POSTGRES_WORK_MEM: 25MB
+      POSTGRES_EFFECTIVE_CACHE_SIZE: 1GB
+      POSTGRES_SYNCHRONOUS_COMMIT: "off"
+      POSTGRES_MAX_WAL_SIZE: 512MB
+      POSTGRES_CHECKPOINT_TIMEOUT: 5min
+      POSTGRES_CHECKPOINT_COMPLETION_TARGET: 0.9
+    volumes:
+      - nominatim-data:/var/lib/postgresql/14/main
+    shm_size: 512mb
+    restart: unless-stopped
+
+volumes:
+  nominatim-data:

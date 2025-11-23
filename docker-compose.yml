@@ -1,0 +1,58 @@
+services:
+  tileserver:
+    image: maptiler/tileserver-gl
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  backend:
+    image: node:18-alpine
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm start"
+    environment:
+      - NODE_ENV=production
+      - USE_LOCAL_NOMINATIM=true
+      - NOMINATIM_LOCAL_URL=http://nominatim:8080
+    restart: unless-stopped
+    depends_on:
+      - tileserver
+      - nominatim
+
+  nominatim:
+    image: mediagis/nominatim:4.4
+    ports:
+      - "8081:8080"
+    environment:
+      PBF_URL: https://download.geofabrik.de/europe/italy-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/europe/italy-updates/
+      IMPORT_WIKIPEDIA: "false"
+      IMPORT_US_POSTCODES: "false"
+      IMPORT_GB_POSTCODES: "false"
+      THREADS: 4
+      NOMINATIM_PASSWORD: nominatim
+      POSTGRES_SHARED_BUFFERS: 2GB
+      POSTGRES_MAINTENANCE_WORK_MEM: 1GB
+      POSTGRES_AUTOVACUUM_WORK_MEM: 2GB
+      POSTGRES_WORK_MEM: 50MB
+      POSTGRES_EFFECTIVE_CACHE_SIZE: 4GB
+      POSTGRES_SYNCHRONOUS_COMMIT: "off"
+      POSTGRES_MAX_WAL_SIZE: 1GB
+      POSTGRES_CHECKPOINT_TIMEOUT: 10min
+      POSTGRES_CHECKPOINT_COMPLETION_TARGET: 0.9
+    volumes:
+      - nominatim-data:/var/lib/postgresql/14/main
+      - nominatim-flatnode:/nominatim/flatnode
+    shm_size: 1gb
+    restart: unless-stopped
+
+volumes:
+  nominatim-data:
+  nominatim-flatnode:
+

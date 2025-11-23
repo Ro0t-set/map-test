@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MapLibre GL Clustering</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+
+        /* Barra di caricamento */
+        #loading-bar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            min-width: 300px;
+        }
+
+        #loading-bar.active {
+            display: block;
+        }
+
+        #loading-text {
+            margin-bottom: 8px;
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #333;
+        }
+
+        #progress-container {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6A5ACD, #9370DB);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Legenda */
+        #legend {
+            position: absolute;
+            bottom: 30px;
+            right: 10px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-family: sans-serif;
+            font-size: 13px;
+        }
+
+        #legend h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .legend-success {
+            background: #6A5ACD;
+            opacity: 0.5;
+        }
+
+        .legend-failed {
+            background: #FF6B6B;
+            opacity: 0.5;
+        }
+
+        #failed-list {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .failed-address {
+            padding: 4px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <!-- Barra di caricamento -->
+    <div id="loading-bar">
+        <div id="loading-text">Geocoding in corso...</div>
+        <div id="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- Legenda -->
+    <div id="legend">
+        <h3>Legenda</h3>
+        <div class="legend-item">
+            <div class="legend-color legend-success"></div>
+            <span id="success-count">Geocodificati: 0</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color legend-failed"></div>
+            <span id="failed-count">Falliti: 0</span>
+        </div>
+        <div id="failed-list"></div>
+    </div>
+
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="geocode-client.js"></script>
+    <script src="app-with-backend.js"></script>
+</body>
+</html>
